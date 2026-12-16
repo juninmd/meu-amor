@@ -275,6 +275,8 @@ describe('site', () => {
     io.cb([{ isIntersecting: true, target: $('#sonhos') }, { isIntersecting: false, target: $('#inicio') }]);
     expect($('.dock a[href="#sonhos"]').classList.contains('on')).toBe(true);
     const tile = $('.tile');
+    // jsdom has no layout (0×0 rects give Infinity deg); jsdom 31 rejects that transform like a browser would.
+    tile.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
     tile.dispatchEvent(new MouseEvent('pointermove', { clientX: 5, clientY: 5 }));
     expect(tile.style.transform).toContain('perspective');
     tile.dispatchEvent(new MouseEvent('pointerleave'));
