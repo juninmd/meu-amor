@@ -57,7 +57,10 @@ function paint(el, parts) {
   });
 }
 
-const setText = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+const setText = (sel, text) => {
+  const el = $(sel);
+  if (el && el.textContent !== text) el.textContent = text;
+};
 
 export function tick(now = new Date()) {
   paint($('#relUnits'), diffParts(REL, now));
@@ -77,9 +80,13 @@ export function tick(now = new Date()) {
   setText('#wedDays', fmt(daysBetween(WED, now)));
   const b = bodasInfo(WED, now);
   const plural = b.daysLeft === 1 ? 'dia' : 'dias';
-  $('#bodasRing').style.strokeDashoffset = String(RING * (1 - b.frac));
+  const ring = $('#bodasRing');
+  const offset = String(RING * (1 - b.frac));
+  if (ring && ring.style.strokeDashoffset !== offset) ring.style.strokeDashoffset = offset;
   setText('#bodasBadge', b.current ? `Bodas de ${b.current}` : 'Próximas bodas');
-  $('#bodasTxt').innerHTML = `<strong>Bodas de ${b.nextName}</strong> em ${b.daysLeft} ${plural} · ${shortDate(b.next)}`;
+  const txt = $('#bodasTxt');
+  const html = `<strong>Bodas de ${b.nextName}</strong> em ${b.daysLeft} ${plural} · ${shortDate(b.next)}`;
+  if (txt && txt.innerHTML !== html) txt.innerHTML = html;
   setText('#nextMsDate', shortDate(b.next));
   setText('#nextMsTitle', `Bodas de ${b.nextName}`);
   setText('#nextMs', `Nosso ${b.years + 1}º aniversário de casados. Faltam ${b.daysLeft} ${plural}.`);

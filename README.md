@@ -20,12 +20,13 @@ Não há framework, bundler nem banco de dados. É HTML, CSS e JavaScript ES mod
 | **Carta** | Envelope que abre, carta com botão de infinito e gatilhos secretos (Konami e toques). |
 | **Atmosfera** | Tema noite/amanhecer, céu com estrelas e constelações em canvas, dock de navegação e player de música. |
 
-O site respeita `prefers-reduced-motion`: com movimento reduzido, o confete e parte das animações não disparam.
+O site respeita `prefers-reduced-motion`: com movimento reduzido, o confete não dispara, as animações CSS ficam estáticas e o céu em canvas é desenhado uma vez, sem loop de animação.
 
 ## Estrutura
 
 ```text
 index.html            marcação de todas as seções e diálogos
+favicon.svg           ícone da aba (coração em gradiente)
 css/
   base.css            tokens, tema, dock, música, atmosfera
   sections.css        hero, momentos, jornada, sonhos, carta
@@ -52,8 +53,17 @@ tests/
   app.test.js         integração com jsdom sobre o index.html real
   logic.test.js       funções puras
   setup.js            stubs de canvas, matchMedia e IntersectionObserver
+docs/
+  readme/             capturas ilustrativas do README
+  evidence/           PNGs de validação dos PRs de auditoria
 .github/
-  workflows/pages.yml deploy no GitHub Pages
+  release-drafter.yml categorias e template das releases
+  workflows/
+    pages.yml         deploy no GitHub Pages
+    validate.yml      validação de PR via base-actions
+    sast.yml          SAST via base-actions
+    security.yml      varredura de segredos via base-actions
+    release-drafter.yml atualização do rascunho de release
   scripts/build-site.sh monta o diretório _site
 ```
 
@@ -84,7 +94,7 @@ Tudo que é pessoal está em `js/config.js`. O arquivo é a “fonte única da v
 
 A legenda é derivada do nome no padrão `photo_AAAA-MM-DD_HH-MM.jpg` (ou qualquer nome que contenha esse trecho): o site extrai dia, mês, ano e hora. Nomes fora do padrão quebram a geração da legenda, então renomeie antes de adicionar. As imagens atuais são JPGs de 2023 e estão versionadas na raiz.
 
-Para mudar o título da aba, edite `<title>` em `index.html`. Para mudar as cores, os tokens ficam no topo de `css/base.css` (`--rose`, `--gold`, superfícies do tema escuro e do amanhecer).
+Para mudar o título da aba, edite `<title>` em `index.html`. O ícone da aba fica em `favicon.svg`. Para mudar as cores, os tokens ficam no topo de `css/base.css` (`--rose`, `--gold`, superfícies do tema escuro e do amanhecer) e a cor da barra do navegador acompanha o tema pelo `<meta name="theme-color">`.
 
 ## Rodar localmente
 
@@ -120,7 +130,7 @@ No repositório, a fonte do Pages precisa estar em **Settings → Pages → GitH
 ## Testes
 
 ```bash
-npm install
+npm ci
 npm test        # vitest run --coverage
 ```
 

@@ -23,11 +23,13 @@ export function heartProgress(elapsed) {
 export function createSky(canvas, win = window) {
   const ctx = canvas?.getContext?.('2d');
   let W = 0, H = 0, stars = [], heart = null, shoot = null, nextShoot = 3000, starC = '#fff', rose = '#ff7d9d';
+  let drawn = false;
   const reduce = prefersReduced();
 
   const recolor = () => {
     starC = cssVar('--star') || starC;
     rose = cssVar('--rose') || rose;
+    if (reduce && drawn) frame(win.performance?.now?.() ?? 0);
   };
 
   const resize = () => {
@@ -51,7 +53,11 @@ export function createSky(canvas, win = window) {
       const pt = heartPoint((i / chosen.length) * Math.PI * 2, k, W / 2, H * 0.46);
       s.tx = pt.x; s.ty = pt.y;
     });
-    heart = { chosen, t0: win.performance.now() };
+    heart = { chosen, t0: win.performance?.now?.() ?? 0, static: reduce };
+    if (reduce) {
+      frame(heart.t0);
+      drawn = true;
+    }
   };
 
   const drawStars = (t, f) => {
@@ -102,7 +108,7 @@ export function createSky(canvas, win = window) {
     ctx.clearRect(0, 0, W, H);
     let f = 0;
     if (heart) {
-      f = heartProgress(t - heart.t0);
+      f = heart.static ? 1 : heartProgress(t - heart.t0);
       if (f < 0) {
         heart.chosen.forEach(s => { s.tx = null; });
         heart = null;
@@ -117,10 +123,14 @@ export function createSky(canvas, win = window) {
 
   if (!ctx) return { ignite() {}, recolor() {}, frame() {}, active: () => false };
 
-  const loop = t => { frame(t); win.requestAnimationFrame(loop); };
+  const now = () => win.performance?.now?.() ?? 0;
+  const redraw = () => { if (reduce && drawn) frame(now()); };
+  const loop = t => { frame(t); drawn = true; win.requestAnimationFrame(loop); };
   recolor();
   resize();
-  win.addEventListener('resize', resize);
-  win.requestAnimationFrame(loop);
+  win.addEventListener('resize', () => { resize(); redraw(); });
+  // Reduced motion keeps a static sky: one paint, then repaint only on ignite, resize or theme change.
+  if (reduce) { frame(now()); drawn = true; }
+  else win.requestAnimationFrame(loop);
   return { ignite, recolor, frame, active: () => !!heart };
 }
