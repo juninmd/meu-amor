@@ -126,7 +126,7 @@
 .env .flap{position:absolute;inset:0 0 auto;height:62%;z-index:4;transform-origin:top;transition:transform .7s var(--ease),z-index 0s .35s;clip-path:polygon(0 0,100% 0,50% 100%);background:color-mix(in oklab,var(--rose) 75%,var(--bg))}
 .env .seal{position:absolute;left:50%;top:62%;translate:-50% -50%;z-index:5;width:46px;height:46px;border-radius:50%;background:var(--gold);display:grid;place-items:center;color:var(--on-rose);transition:opacity .3s,transform .4s var(--spring);box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .env .seal svg.i{width:20px;height:20px;fill:currentColor;stroke:none}
-.paper{position:absolute;left:6%;right:6%;top:6%;height:88%;z-index:2;border-radius:10px;background:var(--bg-2);color:var(--fg);padding:22px 22px 18px;text-align:left;;overflow:hidden;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
+.paper{position:absolute;left:6%;right:6%;top:6%;height:88%;z-index:2;border-radius:10px;background:var(--bg-2);color:var(--fg);padding:22px 22px 18px;text-align:left;overflow:hidden;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
 .paper h3{font:italic 400 1.6rem var(--f-display);color:var(--rose)}
 .paper p{font:italic 300 1.06rem/1.55 var(--f-display);margin:10px 0 0}
 .env.open .flap{transform:rotateX(180deg);z-index:1}

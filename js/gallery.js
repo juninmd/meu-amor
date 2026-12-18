@@ -73,7 +73,7 @@ export function initGallery() {
   $('#lbNext').addEventListener('click', () => stepLb(1));
   film.addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || flying) return;
     order = rotateTo(order, [...film.children].indexOf(b));
     layout();
   });
@@ -86,7 +86,7 @@ export function initGallery() {
 
   stack.addEventListener('pointerdown', e => {
     const f = e.target.closest('.photo.top');
-    if (!f) return;
+    if (!f || flying) return;
     drag = { f, x0: e.clientX, dx: 0 };
     f.classList.add('dragging');
     f.setPointerCapture?.(e.pointerId);

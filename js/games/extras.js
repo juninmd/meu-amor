@@ -29,21 +29,31 @@ function initReasons() {
 }
 
 function initCapsule() {
-  const cap = $('#cap'), btn = $('#capBtn'), status = $('#capStatus');
+  const dlg = $('#dlg-cap'), cap = $('#cap'), btn = $('#capBtn'), status = $('#capStatus');
+  let openTimer;
   $('#capTileTxt').textContent = isCapsuleOpen() ? 'Destrancada. Abra quando quiser.' : 'Uma mensagem para o futuro.';
   const reset = () => {
+    clearTimeout(openTimer);
+    openTimer = null;
     cap.classList.remove('open', 'shake');
     btn.hidden = false;
+    btn.disabled = false;
     btn.textContent = 'Tentar abrir';
     status.textContent = isCapsuleOpen()
       ? 'A data chegou. A cápsula pode ser aberta.'
       : `Ainda faltam ${capsuleDaysLeft()} dias.`;
   };
   btn.addEventListener('click', () => {
+    if (openTimer) return;
     cap.classList.add('shake');
+    btn.disabled = true;
     btn.textContent = 'Destrancando…';
-    setTimeout(() => {
+    openTimer = setTimeout(() => {
+      openTimer = null;
+      btn.disabled = false;
       cap.classList.remove('shake');
+      // Closing the sheet while unlocking must not reveal the message or fire confetti later.
+      if (!dlg.open) return reset();
       if (!isCapsuleOpen()) return reset();
       cap.classList.add('open');
       btn.hidden = true;
