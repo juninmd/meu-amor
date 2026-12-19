@@ -14,6 +14,7 @@ beforeAll(async () => {
   vi.setSystemTime(new Date(2026, 10, 11, 12));
   localStorage.clear();
   document.body.innerHTML = html.match(/<body>([\s\S]*)<\/body>/)[1].replace(/<script[\s\S]*?<\/script>/g, '');
+  document.head.innerHTML = html.match(/<meta name="theme-color"[^>]*>/)[0];
   mod = await import('../js/main.js');
 });
 
@@ -267,10 +268,13 @@ describe('site', () => {
   });
 
   it('switches theme, follows the dock and tilts tiles', () => {
+    expect($('meta[name="theme-color"]').content).toBe('#fbf0ec');
     click('#themeBtn');
     expect(document.documentElement.dataset.theme).toBe('dark');
+    expect($('meta[name="theme-color"]').content).toBe('#0e0b1a');
     click('#themeBtn');
     expect(JSON.parse(localStorage.getItem('theme'))).toBe('light');
+    expect($('meta[name="theme-color"]').content).toBe('#fbf0ec');
     const io = globalThis.__io[0];
     io.cb([{ isIntersecting: true, target: $('#sonhos') }, { isIntersecting: false, target: $('#inicio') }]);
     expect($('.dock a[href="#sonhos"]').classList.contains('on')).toBe(true);
@@ -298,6 +302,17 @@ describe('site', () => {
     click('#dlg-bottle [data-close]');
     expect($('#dlg-bottle').open).toBe(false);
     globalThis.__reduce = false;
+  });
+
+  it('keeps the anniversary markup intact between ticks on the same day', async () => {
+    const { tick } = await import('../js/timers.js');
+    tick(new Date(2026, 10, 11, 12, 0, 0));
+    const strong = $('#bodasTxt strong');
+    const nextMs = $('#nextMs');
+    tick(new Date(2026, 10, 11, 12, 0, 1));
+    expect($('#bodasTxt strong')).toBe(strong);
+    expect($('#nextMs')).toBe(nextMs);
+    expect($('#nextMs').textContent).toContain('Nosso 1º aniversário');
   });
 
   it('ignores film and drag input while a photo is still flying away', () => {

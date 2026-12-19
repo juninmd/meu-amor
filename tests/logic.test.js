@@ -87,6 +87,27 @@ describe('sky', () => {
     expect(sky.active()).toBe(false);
     sky.ignite(); sky.recolor(); sky.frame();
   });
+
+  it('renders a static sky without an animation loop under reduced motion', () => {
+    globalThis.__reduce = true;
+    try {
+      const ctx = fakeCtx();
+      const raf = vi.fn();
+      const win = { innerWidth: 400, innerHeight: 400, devicePixelRatio: 1, addEventListener: vi.fn(),
+        requestAnimationFrame: raf, performance: { now: () => 100 } };
+      const sky = createSky({ getContext: () => ctx }, win);
+      expect(raf).not.toHaveBeenCalled();
+      expect(ctx.arc).toHaveBeenCalled();
+      ctx.stroke.mockClear();
+      sky.ignite();
+      expect(sky.active()).toBe(true);
+      expect(ctx.stroke).toHaveBeenCalled();
+      sky.recolor();
+      expect(raf).not.toHaveBeenCalled();
+    } finally {
+      globalThis.__reduce = false;
+    }
+  });
 });
 
 describe('small helpers', () => {

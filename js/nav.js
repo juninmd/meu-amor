@@ -5,14 +5,22 @@ export function effectiveTheme(root = document.documentElement) {
   return root.dataset.theme || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 }
 
+const syncThemeColor = theme => {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e0b1a' : '#fbf0ec');
+};
+
 export function initTheme(sky) {
+  const root = document.documentElement;
+  const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+  syncThemeColor(effectiveTheme(root));
   $('#themeBtn').addEventListener('click', () => {
-    const root = document.documentElement;
     root.dataset.theme = effectiveTheme(root) === 'dark' ? 'light' : 'dark';
     store.set('theme', root.dataset.theme);
+    syncThemeColor(root.dataset.theme);
     sky.recolor();
   });
-  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => sky.recolor());
+  media?.addEventListener?.('change', () => { syncThemeColor(effectiveTheme(root)); sky.recolor(); });
 }
 
 export function initMusic() {
