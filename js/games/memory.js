@@ -8,7 +8,7 @@ export const buildDeck = (srcs, rnd = Math.random) => shuffle([...srcs, ...srcs]
 
 export function initMemory() {
   const grid = $('#memGrid');
-  let state;
+  let state, mismatchTimer, winTimer;
 
   const stats = () => {
     $('#memMoves').textContent = `${state.moves} jogadas`;
@@ -24,6 +24,9 @@ export function initMemory() {
   const relabel = (...cards) => cards.forEach(c => c.setAttribute('aria-label', label(c)));
 
   const start = () => {
+    // A pending mismatch unlock or win burst from the previous round must not touch the new game.
+    clearTimeout(mismatchTimer);
+    clearTimeout(winTimer);
     state = { first: null, lock: false, moves: 0, pairs: 0 };
     const srcs = PHOTOS.slice(0, PAIRS).map(p => p.src);
     const deck = buildDeck(srcs);
@@ -50,10 +53,10 @@ export function initMemory() {
       a.setAttribute('aria-disabled', 'true');
       c.setAttribute('aria-disabled', 'true');
       state.pairs++;
-      if (state.pairs === PAIRS) setTimeout(() => boom({ particleCount: 150 }), 400);
+      if (state.pairs === PAIRS) winTimer = setTimeout(() => boom({ particleCount: 150 }), 400);
     } else {
       state.lock = true;
-      setTimeout(() => {
+      mismatchTimer = setTimeout(() => {
         a.classList.remove('f');
         c.classList.remove('f');
         relabel(a, c);

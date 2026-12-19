@@ -314,4 +314,67 @@ describe('site', () => {
     expect($('#nextMs')).toBe(nextMs);
     expect($('#nextMs').textContent).toContain('Nosso 1º aniversário');
   });
+
+  it('ignores film and drag input while a photo is still flying away', () => {
+    const start = Number($('#phCount').textContent.split(' ')[0]);
+    click('#nextPh');
+    $('#film').children[0].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    const top = $('.photo.top');
+    ptr(top, 'pointerdown', 100); ptr(top, 'pointermove', 300); ptr(top, 'pointerup');
+    vi.advanceTimersByTime(300);
+    expect($('#phCount').textContent).toBe(`${(start % 9) + 1} / 9`);
+    expect($('#dlg-lb').open).toBe(false);
+    expect($('.photo.top').style.transform).toBe('');
+  });
+
+  it('keeps a dialog open when it is reopened during the closing animation', () => {
+    click('[data-open="dlg-quiz"]');
+    click('#dlg-quiz [data-close]');
+    click('[data-open="dlg-quiz"]');
+    vi.advanceTimersByTime(250);
+    expect($('#dlg-quiz').open).toBe(true);
+    expect($('#dlg-quiz').classList.contains('closing')).toBe(false);
+    $('#dlg-quiz').close?.();
+  });
+
+  it('restarts memory without the previous mismatch timer unlocking the new game', () => {
+    click('[data-open="dlg-mem"]');
+    let cards = [...document.querySelectorAll('.mcard')];
+    let groups = {};
+    cards.forEach(c => (groups[c.dataset.s] ||= []).push(c));
+    let pairs = Object.values(groups);
+    pairs[0][0].click(); pairs[1][0].click();
+    vi.advanceTimersByTime(500);
+    click('#memAgain');
+    cards = [...document.querySelectorAll('.mcard')];
+    groups = {};
+    cards.forEach(c => (groups[c.dataset.s] ||= []).push(c));
+    pairs = Object.values(groups);
+    pairs[0][0].click(); pairs[1][0].click();
+    vi.advanceTimersByTime(500);
+    pairs[2][0].click();
+    expect(pairs[2][0].classList.contains('f')).toBe(false);
+    vi.advanceTimersByTime(500);
+    pairs[2][0].click();
+    expect(pairs[2][0].classList.contains('f')).toBe(true);
+    $('#dlg-mem').close?.();
+  });
+
+  it('does not reveal the capsule after its sheet is closed mid-unlock', () => {
+    window.confetti.mockClear();
+    click('[data-open="dlg-cap"]');
+    click('#capBtn');
+    expect($('#capBtn').disabled).toBe(true);
+    vi.advanceTimersByTime(300);
+    click('#dlg-cap [data-close]');
+    vi.advanceTimersByTime(300);
+    expect($('#dlg-cap').open).toBe(false);
+    vi.advanceTimersByTime(1000);
+    expect($('#cap').classList.contains('open')).toBe(false);
+    expect(window.confetti).not.toHaveBeenCalled();
+    click('[data-open="dlg-cap"]');
+    expect($('#capBtn').disabled).toBe(false);
+    expect($('#capBtn').textContent).toBe('Tentar abrir');
+    $('#dlg-cap').close?.();
+  });
 });
