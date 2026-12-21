@@ -63,6 +63,7 @@ docs/
     validate.yml      validação de PR via base-actions
     sast.yml          SAST via base-actions
     security.yml      varredura de segredos via base-actions
+    comments-scan.yml segredos em issues, PRs e comentários via base-actions
     release-drafter.yml atualização do rascunho de release
   scripts/build-site.sh monta o diretório _site
 ```
@@ -140,7 +141,7 @@ A configuração em `vitest.config.js` usa `jsdom`, carrega `tests/setup.js` e e
 - `tests/logic.test.js` cobre funções puras: diferenças de calendário, bodas, batimentos, curvas do céu, embaralhamento, armazenamento, escape de HTML, cápsula e cálculo.
 - `tests/setup.js` substitui canvas, `matchMedia`, `IntersectionObserver` e `requestAnimationFrame`, que o jsdom não implementa.
 
-O workflow de Pages roda esses testes antes de publicar. Os workflows `Validate`, `SAST`, `Security Scan` e `Release Drafter` também existem no repositório.
+O workflow de Pages roda esses testes antes de publicar. Os workflows `Validate`, `SAST`, `Security Scan`, `Comments Scan` e `Release Drafter` também existem no repositório.
 
 ## Imagens
 
