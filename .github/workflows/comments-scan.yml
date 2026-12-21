@@ -9,8 +9,6 @@ on:
     types: [submitted, edited]
   pull_request_review_comment:
     types: [created, edited]
-  schedule:
-    - cron: '17 4 * * 1'
   workflow_dispatch:
 
 permissions:
