@@ -2,12 +2,31 @@ import { PHOTOS } from './config.js';
 import { $ } from './utils.js';
 import { openDialog } from './dialogs.js';
 
-const SWIPE = 90, TAP = 6, VISIBLE = 4;
+const SWIPE = 90, LB_SWIPE = 50, TAP = 6, VISIBLE = 4;
 
 // Rotates the order so that photo `i` is on top, keeping the cyclic sequence.
 export function rotateTo(order, i) {
   const k = order.indexOf(i);
   return k < 0 ? order.slice() : [...order.slice(k), ...order.slice(0, k)];
+}
+
+// Inside the full-screen photo: arrows on a keyboard, a sideways swipe on a phone.
+function initLightboxGestures(step) {
+  const img = $('#lbImg');
+  let x0 = null;
+  $('#dlg-lb').addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
+  });
+  img.addEventListener('pointerdown', e => { x0 = e.clientX; img.setPointerCapture?.(e.pointerId); });
+  img.addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0;
+    x0 = null;
+    if (Math.abs(dx) > LB_SWIPE) step(dx < 0 ? 1 : -1);
+  });
+  // The browser took the gesture over (for example to zoom): it is not a swipe.
+  img.addEventListener('pointercancel', () => { x0 = null; });
 }
 
 export function initGallery() {
@@ -71,6 +90,7 @@ export function initGallery() {
   $('#prevPh').addEventListener('click', prev);
   $('#lbPrev').addEventListener('click', () => stepLb(-1));
   $('#lbNext').addEventListener('click', () => stepLb(1));
+  initLightboxGestures(stepLb);
   film.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b || flying) return;
@@ -81,7 +101,10 @@ export function initGallery() {
   stack.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') fly(-1);
     if (e.key === 'ArrowLeft') prev();
-    if (e.key === 'Enter') openLb(order[0]);
+    if (e.key === 'Enter') {
+      e.preventDefault(); // otherwise the same key press also activates the "previous" button that gets the focus
+      openLb(order[0]);
+    }
   });
 
   stack.addEventListener('pointerdown', e => {

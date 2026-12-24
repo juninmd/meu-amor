@@ -88,6 +88,34 @@ describe('site', () => {
     expect($('#dlg-lb').open).toBe(false);
   });
 
+  it('turns the full-screen photos with the arrows and with a swipe', () => {
+    const img = $('#lbImg'), alt = () => img.alt;
+    const key = k => $('#lbNext').dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    const swipe = (from, to, end = 'pointerup') => { ptr(img, 'pointerdown', from); ptr(img, end, to); };
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    $('#stack').dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true); // or the browser also presses the focused "previous" button
+    const first = alt();
+    key('ArrowRight');
+    const second = alt();
+    expect(second).not.toBe(first);
+    key('ArrowLeft');
+    expect(alt()).toBe(first);
+
+    swipe(300, 100);
+    expect(alt()).toBe(second);
+    swipe(100, 300);
+    expect(alt()).toBe(first);
+
+    swipe(200, 180); // too short
+    swipe(300, 100, 'pointercancel'); // the browser took over, for example to zoom
+    ptr(img, 'pointerup', 0);
+    key('Tab');
+    expect(alt()).toBe(first);
+    click('#dlg-lb [data-close]'); vi.advanceTimersByTime(300);
+    expect($('#dlg-lb').open).toBe(false);
+  });
+
   it('shows map pins', () => {
     click('.pin[data-k="1"]');
     expect($('#pinInfo').textContent).toContain('Primeiro beijo');
