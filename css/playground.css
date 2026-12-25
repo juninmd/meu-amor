@@ -106,7 +106,7 @@ dialog.closing .sheet{animation:sheetOut .22s ease-in forwards}
 
 .lightbox{width:min(92vw,720px)}
 .lightbox .sheet{width:100%;padding:12px;background:var(--bg-2)}
-.lightbox img{width:100%;max-height:72svh;object-fit:contain;border-radius:20px;display:block}
+.lightbox img{width:100%;max-height:72svh;object-fit:contain;border-radius:20px;display:block;touch-action:pan-y pinch-zoom}
 .lb-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 6px 4px}
 
 .scroll-paper.unroll{animation:unroll .8s var(--ease)}
